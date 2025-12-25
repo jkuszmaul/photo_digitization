@@ -1,0 +1,60 @@
+
+<html>
+  <head>
+    <script>
+      const ws = new WebSocket("ws://" + location.host + "/ws");
+      ws.onmessage = function(evt) {
+        const data = JSON.parse(evt.data);
+        console.log(data)
+        if ("updated_images" in data) {
+          for (const image of data.updated_images) {
+            console.log(image)
+            const dom = document.getElementById(image);
+            dom.src = image + "?" + new Date().getTime()
+          }
+        }
+        if ("updated_dates" in data) {
+          for (const date_info of data.updated_dates) {
+            const dom = document.getElementById("date-input-" + date_info.image);
+            dom.value = date_info.date;
+          }
+        }
+      };
+      function rotate(id) {
+        command = {"action": "rotate", "image": id};
+        ws.send(JSON.stringify(command));
+      }
+      function use_guess_date(id) {
+        command = {"action": "use_guess_date", "image": id};
+        ws.send(JSON.stringify(command));
+      }
+      function set_date(id) {
+        command = {"action": "set_date", "image": id, "date": document.getElementById("date-input-" + id).value};
+        ws.send(JSON.stringify(command));
+      }
+    </script>
+  </head>
+  <body>
+    <table>
+      <tr>
+        <td>Original Annotation</th>
+        <th>Image</th>
+        <th>Rotate Image</th>
+        <th>Guessed Date</th>
+        <th>Guessed Date Button</th>
+        <th>Current Date</th>
+      </tr>
+      {% for item in images %}
+        <tr>
+          <td>{{ item.original_annotation }}</td>
+          <td><img id="{{ item.file }}" src="{{ item.file }}"></td>
+          <td><button onclick='rotate("{{ item.file }}");' type="button">Rotate</button></td>
+          <td><span id="guess-date-{{ item.file }}">{{ item.guess_date }} </span></td>
+          <td><button onclick='use_guess_date("{{ item.file }}");' type="button">Use Guess Date</button></td>
+          <td><form><input type="text" id="date-input-{{ item.file }}" value="{{ item.date }}"></form></td>
+          <td><button onclick='set_date("{{ item.file }}");' type="button">Set Date</button></td>
+        </tr>
+      {% endfor %}
+    </table>
+  </body>
+</html>

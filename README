@@ -1,0 +1,43 @@
+This provides some python scripts that I have used in some manual photo digitization.
+
+The workflow that I currently use is:
+1. Create a folder for the physical album I am creating (exact naming pattern
+   doesn't matter, but I've used `Book_$N`).
+2. Within said folder, create a series of sub-folders (again, naming pattern
+   is unimportant, but I use `Batch_$N`). There doesn't technically need to
+   be a bunch of sub-fodlers, but I do this to avoid situations where I have a
+   large number of photos scanned but unsaved in the scanning software.
+3. For each batch:
+   a. Create a `NOTES` file (naming is important). Each line will
+      correspond to a single photo. I have generally used this to correspond to
+      precisely the handwritten notes placed on any given photo, and will leave a
+      given line blank entirely if there are no annotations.
+   b. Use the `simple-scan` software to scan the batch of photos, one photo
+      per scan. When I save the output as JPG, it produces one JPG per photo.
+      The important thing here is that the sorted list of `.jpg` files correspond
+      exactly to the lines in the `NOTES` file, so that the scripts can associate
+      notes with images. I generally have the NOTES file open in one window
+      and will write the notes as the scanner scans each new photo.
+4. Whenever I get to a stopping point and want to post-process the photos, I
+   will run the `manager.py`. This will generally just be `./manager.py .`.
+   This then serves a webpage at http://localhost:8000. While it does so, it
+   will generate JSON files for each image that includes more machine-readable
+   metadata. It attempts to identify any dates in the NOTES file and uses that
+   to generate dates for the JPGs. From the webpage, you can rotate images 90
+   degrees at a time to get them rotated correctly. There are also buttons
+   to verify the guessed date or to input a new one. Changes will be saved as
+   they are made.
+5. Certain tools (e.g., some photo displays) like to have an entirely flattened
+   set of JPG files. For this, the `./copy_files.py /tmp/destination/` may be
+   used.
+
+Additional Notes:
+
+This has some dependencies that it assumes are available on your system; see
+`manager.py`.
+
+This uses certain EXIF Data to attach the notes to the photo in a way that
+will be visible if you upload the photos to Google Photos, e.g.:
+```
+exiftool -overwrite_original -iptc:Caption-Abstract="Bar Description" scan-1.jpg
+```
